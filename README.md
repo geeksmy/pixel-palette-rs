@@ -138,6 +138,35 @@ cargo test        # 10 个单测：颜色往返、擦除填充、备份编解码
 cd ui && npx vite build   # 前端类型/模板与打包校验
 ```
 
+## 自动发版（Gitee Go）
+
+推一个 `v` 开头的 tag 就会触发 `.workflow/` 下的流水线，自动构建各平台安装包并创建 Release：
+
+```bash
+git tag v1.8
+git push origin v1.8
+```
+
+| 流水线 | 构建机 | 产物 |
+| --- | --- | --- |
+| `.workflow/release-linux.yml` | Gitee 云端 Linux（自动，无需准备） | `.deb`、`.AppImage` |
+| `.workflow/release-macos.yml` | 自建 macOS 主机组 `mac-builders` | arm64 / x64 的 `.dmg` |
+| `.workflow/release-windows.yml` | 自建 Windows 主机组 `win-builders` | `-setup.exe`、`.msi` |
+
+Gitee 云端构建机只有 Linux，macOS / Windows 必须在对应系统的机器上出，所以要自建主机组
+（Gitee 仓库页 →「管理」→「主机管理」，注册 Agent 后授权本仓库）。
+主机组 id 不叫 `mac-builders` / `win-builders` 时，改对应 yml 里的 `hostGroupID`。
+
+发布需要一次性配置环境变量 `GITEE_TOKEN`（仓库页 →「管理」→「环境变量」，
+令牌在 https://gitee.com/profile/personal_access_tokens 生成，勾选 `projects` 权限）。
+没配也能构建成功，只是跳过上传，产物在流水线的 `dist-out/` 制品里下载。
+
+本地想验证某个平台的构建，直接跑脚本（和流水线里跑的是同一份）：
+
+```bash
+bash scripts/ci/build.sh macos-arm64   # 或 macos-x64 / linux-x64 / windows-x64
+```
+
 ## 与原版的功能对照
 
 71 个 Tab 全部实现，索引与标题（含 emoji）和原版 `ui/TabIndex.h` 完全一致。

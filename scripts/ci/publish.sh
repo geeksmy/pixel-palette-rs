@@ -33,7 +33,7 @@ resolve_slug() {
 }
 
 SLUG="$(resolve_slug)"
-TAG="${GITEE_TAG:-$(git -C "$ROOT" describe --tags --exact-match 2>/dev/null || true)}"
+TAG="$(resolve_tag)"
 [[ -n "$TAG" ]] || die "无法确定 tag，请设置 GITEE_TAG"
 VER="$(derive_version "$TAG")"
 

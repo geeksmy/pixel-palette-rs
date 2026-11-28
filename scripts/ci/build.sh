@@ -13,11 +13,13 @@ ROOT="$(repo_root)"
 cd "$ROOT"
 
 log "构建平台：$PLATFORM"
-command -v node >/dev/null 2>&1 || die "缺少 node"
-command -v cargo >/dev/null 2>&1 || die "缺少 cargo"
+# 云端镜像通常没有 Rust；ensure_toolchain 会按需安装并校验 node
+ensure_toolchain
 
 # tag 触发时用 tag 名定版本，否则沿用仓库里的版本
-apply_version "$(derive_version "${GITEE_TAG:-}")"
+# 注意用 resolve_tag 而不是直接读 GITEE_TAG：Gitee Go 在 tag 触发时可能把 tag 名
+# 放进 GITEE_BRANCH，也可能留空，resolve_tag 会依次尝试并回落到 git describe。
+apply_version "$(derive_version "$(resolve_tag)")"
 
 build_frontend
 
@@ -28,12 +30,14 @@ case "$PLATFORM" in
   macos-arm64)
     rustup target add aarch64-apple-darwin
     TAURI_TARGET_ARGS=(--target aarch64-apple-darwin)
-    BUNDLE_TARGETS="dmg"
+    # 只让 tauri 出 .app；dmg 自己用 hdiutil 打（tauri 的 bundle_dmg.sh 依赖
+    # AppleScript 驱动 Finder，CI / 无 GUI 会话下会卡死或失败）
+    BUNDLE_TARGETS="app"
     ;;
   macos-x64)
     rustup target add x86_64-apple-darwin
     TAURI_TARGET_ARGS=(--target x86_64-apple-darwin)
-    BUNDLE_TARGETS="dmg"
+    BUNDLE_TARGETS="app"
     ;;
   linux-x64)
     rustup target add x86_64-unknown-linux-gnu
@@ -62,6 +66,13 @@ TAURI_BIN="$ROOT/ui/node_modules/.bin/tauri"
 [[ -x "$TAURI_BIN" ]] || die "找不到 tauri CLI（ui/node_modules/.bin/tauri），请先执行 npm ci"
 "$TAURI_BIN" build "${TAURI_TARGET_ARGS[@]}" --bundles "$BUNDLE_TARGETS"
 
+# macOS 额外用 hdiutil 打 dmg：放进 .app 和 /Applications 软链，用户拖拽安装
+if [[ "$PLATFORM" == macos-* ]]; then
+  make_dmg "$PLATFORM"
+fi
+
 collect "$PLATFORM"
+# 复制到仓库根目录：Gitee Go 的 release@gitee 插件按源码根相对路径找附件
+stage_artifacts
 
 log "构建完成：$PLATFORM"

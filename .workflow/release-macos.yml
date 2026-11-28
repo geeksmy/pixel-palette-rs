@@ -1,34 +1,56 @@
-version: "1.0"
+version: '1.0'
 name: pixelpalette-release-macos
 displayName: PixelPalette 发版 · macOS arm64 + x64
-# Gitee 云端构建机只有 Linux，macOS 产物必须在自有 macOS 构建机上出。
-# 使用前先在 Gitee「管理 → 主机管理」建好主机组（下面的 mac-builders 是占位名），
-# 注册一台 macOS 构建机（Xcode Command Line Tools、Node 20+、Rust），并授权本仓库使用。
+
+# Gitee Go 的公共构建机只有 Linux，macOS 的 .app / .dmg 必须在 macOS 机器上出。
+#
+# 一次性准备：
+#   1. Gitee 仓库页 →「流水线 / Gitee Go」→ 开通
+#   2. 「管理 → 主机管理」新建主机组，唯一标识填 mac-builders
+#   3. 在那台 macOS 上注册 Agent（需 Xcode Command Line Tools、Node 20+、Rust）
+#   4. 授权本仓库使用该主机组
+#   5. 配环境变量 GITEE_TOKEN（projects 权限），否则只构建不发布
+#
+# 主机组 id 不是 mac-builders 时，改下面的 hostGroupID 即可。
+
 triggers:
   push:
     tags:
       prefix:
         - v
+
 stages:
-  - stage: build_macos
-    displayName: macOS 构建与发布
+  - name: build_macos
+    displayName: 构建并发布 macOS 安装包
     strategy: naturally
     trigger: auto
     steps:
       - step: shell@agent
-        name: release_macos
-        displayName: 构建 arm64 / x64 dmg 并上传 Release
+        name: build_macos
+        displayName: 编译 arm64 / x64 dmg 并上传 Release
         hostGroupID: mac-builders
         script: |
-          set -eu
-          echo "tag=${GITEE_TAG:-} ref=${GITEE_REF_NAME:-} commit=${GITEE_COMMIT:-}"
-          export GITEE_TAG="${GITEE_TAG:-${GITEE_REF_NAME:-}}"
+          set -euo pipefail
+          # tag 触发时 tag 名在 GITEE_BRANCH
+          export GITEE_TAG="${GITEE_BRANCH:-}"
+          export GITEE_REF_NAME="${GITEE_BRANCH:-}"
+          export GITEE_OWNER=geeksmy
+          export GITEE_REPO=pixel-palette-rs
 
           source scripts/ci/lib.sh
           ensure_toolchain
 
-          # 两个架构串行构建；Apple Silicon 上装 x86_64 target 即可交叉产出
+          # Apple Silicon 上装 x86_64 target 即可交叉产出 Intel 包
           bash scripts/ci/build.sh macos-arm64
           bash scripts/ci/build.sh macos-x64
+          ls -lh dist-out
 
-          bash scripts/ci/publish.sh
+          if [ -n "${GITEE_TOKEN:-}" ]; then
+            bash scripts/ci/publish.sh
+          else
+            echo "未配置 GITEE_TOKEN，跳过发布；产物已收集在 dist-out/"
+          fi
+        artifacts:
+          - name: MACOS_PACKAGES
+            path:
+              - dist-out/*
