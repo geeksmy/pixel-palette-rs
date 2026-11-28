@@ -1,0 +1,40 @@
+version: "1.0"
+name: pixelpalette-release-linux
+displayName: PixelPalette 发版 · Linux x64
+# 在 Gitee Go 的云端 Linux 构建机上产出 .deb 与 .AppImage，并上传到 Release。
+# 触发：打 tag（v 开头）或手动执行。macOS / Windows 见另外两条流水线。
+triggers:
+  push:
+    tags:
+      prefix:
+        - v
+stages:
+  - stage: build_linux
+    displayName: Linux 构建与发布
+    strategy: naturally
+    trigger: auto
+    steps:
+      - step: shell@agent
+        name: release_linux
+        displayName: 构建 deb / AppImage 并上传 Release
+        hostGroupID: gitee-go
+        script: |
+          set -eu
+          echo "tag=${GITEE_TAG:-} ref=${GITEE_REF_NAME:-} commit=${GITEE_COMMIT:-}"
+          export GITEE_TAG="${GITEE_TAG:-${GITEE_REF_NAME:-}}"
+
+          # 云端镜像已带 node，但通常没有 Rust；ensure_toolchain 会按需安装
+          source scripts/ci/lib.sh
+          ensure_toolchain
+
+          # Tauri 在 Linux 上需要 webkit2gtk 等系统库
+          if command -v apt-get >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends \
+              libwebkit2gtk-4.1-dev build-essential curl wget file \
+              libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev \
+              patchelf rpm
+          fi
+
+          bash scripts/ci/build.sh linux-x64
+          bash scripts/ci/publish.sh

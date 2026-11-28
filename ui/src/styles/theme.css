@@ -1,0 +1,277 @@
+/* ===========================================================================
+   PixelPalette 主题变量 —— 与 Qt 版 resources/qss/themes/{light,dark}.qss 对齐
+   =========================================================================== */
+:root {
+  --accent: #ff8c00;
+  --accent-soft: #fff3e0;
+  --accent-press: #ffe0b2;
+  --accent-ink: #ff8c00;
+
+  --radius-btn: 8px;
+  --radius-input: 6px;
+  --radius-card: 10px;
+
+  --font-family: 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+  --font-size: 13px;
+  --titlebar-h: 36px;
+  --nav-h: 40px;
+  --status-h: 26px;
+}
+
+html[data-theme='light'] {
+  --bg: #f8f9fa;
+  --bg-alt: #f0f1f3;
+  --card: #ffffff;
+  --card-2: #f5f5f5;
+  --border: #d0d0d0;
+  --border-soft: #e0e0e0;
+  --text: #333333;
+  --text-2: #555555;
+  --text-dim: #999999;
+  --disabled: #bbbbbb;
+  --input-bg: #ffffff;
+  --input-border: #e0e0e0;
+  --preview-bg: #f0f0f0;
+  --preview-border: #e0e0e0;
+  --hover-bg: #fff3e0;
+  --press-bg: #ffe0b2;
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  --scroll-thumb: #c8c8c8;
+}
+
+html[data-theme='dark'] {
+  --bg: #1e1e1e;
+  --bg-alt: #262626;
+  --card: #2d2d30;
+  --card-2: #262626;
+  --border: #3e3e42;
+  --border-soft: #353535;
+  --text: #e0e0e0;
+  --text-2: #aaaaaa;
+  --text-dim: #888888;
+  --disabled: #606060;
+  --input-bg: #2d2d30;
+  --input-border: #3e3e42;
+  --preview-bg: #262626;
+  --preview-border: #3e3e42;
+  --hover-bg: #3a3020;
+  --press-bg: #4a3a1a;
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+  --scroll-thumb: #4a4a4e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-size);
+  color: var(--text);
+  background: var(--bg);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+}
+
+::selection {
+  background: var(--accent);
+  color: #fff;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 5px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+  background-clip: content-box;
+}
+
+input,
+textarea,
+select,
+button {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+/* ------------------------------------------------------------------ 通用类 */
+.page {
+  height: 100%;
+  overflow: auto;
+  padding: 14px 18px 22px;
+}
+
+.page-title {
+  font-size: 1.35em;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0 0 2px;
+}
+
+.page-sub {
+  font-size: 0.92em;
+  color: var(--text-dim);
+  margin: 0 0 14px;
+  line-height: 1.5;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.row-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.muted {
+  color: var(--text-dim);
+  font-size: 0.92em;
+}
+
+.mono {
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+@media (max-width: 1200px) {
+  .grid-3 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* 卡片 */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-card);
+  padding: 14px 16px;
+}
+
+.card-title {
+  font-weight: 600;
+  font-size: 1em;
+  color: var(--text);
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 数值强调 */
+.value-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border-soft);
+  font-size: 0.92em;
+  color: var(--text-2);
+}
+
+/* 棋盘背景（透明图预览） */
+.checker {
+  background-image: linear-gradient(45deg, var(--card-2) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--card-2) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--card-2) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--card-2) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  background-color: var(--card);
+}
+
+.pixelated {
+  image-rendering: pixelated;
+}
+
+/* 空状态 */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text-dim);
+  text-align: center;
+  padding: 28px 12px;
+  font-size: 0.95em;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-alt);
+}
+
+.empty .big {
+  font-size: 2em;
+  opacity: 0.6;
+}
+
+/* 过渡 */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.12s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}

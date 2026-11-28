@@ -1,0 +1,32 @@
+version: "1.0"
+name: pixelpalette-release-windows
+displayName: PixelPalette 发版 · Windows x64
+# Gitee 云端构建机只有 Linux，Windows 的 NSIS / MSI 必须在自有 Windows 构建机上出。
+# 使用前先在 Gitee「管理 → 主机管理」建好主机组（下面的 win-builders 是占位名），
+# 注册一台 Windows 构建机（Node 20+、Rust MSVC 工具链、WebView2），并授权本仓库使用。
+triggers:
+  push:
+    tags:
+      prefix:
+        - v
+stages:
+  - stage: build_windows
+    displayName: Windows 构建与发布
+    strategy: naturally
+    trigger: auto
+    steps:
+      - step: shell@agent
+        name: release_windows
+        displayName: 构建 NSIS / MSI 并上传 Release
+        hostGroupID: win-builders
+        script: |
+          set -eu
+          echo "tag=${GITEE_TAG:-} ref=${GITEE_REF_NAME:-} commit=${GITEE_COMMIT:-}"
+          export GITEE_TAG="${GITEE_TAG:-${GITEE_REF_NAME:-}}"
+
+          # Windows 构建机跑的是 Git Bash / MSYS，脚本与 Unix 一致
+          source scripts/ci/lib.sh
+          ensure_toolchain
+
+          bash scripts/ci/build.sh windows-x64
+          bash scripts/ci/publish.sh

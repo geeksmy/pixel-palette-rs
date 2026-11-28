@@ -1,0 +1,346 @@
+/* ===========================================================================
+   通用控件样式 —— 对齐 Qt 版 QPushButton / QLineEdit / QComboBox 等兜底规则
+   =========================================================================== */
+
+/* ------------------------------------------------------------------ 按钮 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  padding: 5px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) {
+  background: var(--hover-bg);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn:active:not(:disabled) {
+  background: var(--press-bg);
+}
+.btn:disabled {
+  background: var(--card-2);
+  border-color: var(--border-soft);
+  color: var(--disabled);
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 500;
+}
+.btn-primary:hover:not(:disabled) {
+  background: #ff9d26;
+  border-color: #ff9d26;
+  color: #fff;
+}
+.btn-primary:active:not(:disabled) {
+  background: #e67e00;
+  border-color: #e67e00;
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-2);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--hover-bg);
+  border-color: transparent;
+  color: var(--accent);
+}
+
+.btn-sm {
+  padding: 2px 9px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #ffebee;
+  border-color: #e53935;
+  color: #e53935;
+}
+html[data-theme='dark'] .btn-danger:hover:not(:disabled) {
+  background: #4a1f24;
+  border-color: #e53935;
+  color: #ff8a80;
+}
+
+/* ------------------------------------------------------------------ 输入 */
+.input,
+.textarea,
+select.input {
+  background: var(--input-bg);
+  color: var(--text);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-input);
+  padding: 5px 9px;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.12s;
+  width: 100%;
+  user-select: text;
+}
+.input:focus,
+.textarea:focus {
+  border-color: var(--accent);
+}
+.input:disabled {
+  color: var(--disabled);
+  cursor: not-allowed;
+}
+.textarea {
+  resize: vertical;
+  min-height: 64px;
+  line-height: 1.55;
+}
+select.input {
+  cursor: pointer;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-dim) 50%),
+    linear-gradient(135deg, var(--text-dim) 50%, transparent 50%);
+  background-position: calc(100% - 15px) calc(50% + 1px), calc(100% - 10px) calc(50% + 1px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 26px;
+}
+
+.input-sm {
+  padding: 3px 7px;
+  font-size: 12px;
+}
+
+/* 数字框 */
+.num {
+  width: 78px;
+}
+
+/* --------------------------------------------------------------- 滑块 */
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border-soft);
+  outline: none;
+  cursor: pointer;
+  flex: 1;
+  min-width: 80px;
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--card);
+  box-shadow: 0 0 0 1px var(--accent);
+  cursor: pointer;
+}
+.slider:disabled::-webkit-slider-thumb {
+  background: var(--disabled);
+  box-shadow: 0 0 0 1px var(--disabled);
+}
+
+/* --------------------------------------------------------------- 复选 */
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.check input[type='checkbox'],
+.check input[type='radio'] {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  margin: 0;
+}
+
+/* --------------------------------------------------------------- 分段控件 */
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-input);
+  overflow: hidden;
+  background: var(--bg-alt);
+}
+.segmented button {
+  border: none;
+  background: transparent;
+  color: var(--text-2);
+  padding: 4px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+.segmented button:hover {
+  background: var(--hover-bg);
+  color: var(--accent);
+}
+.segmented button.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* --------------------------------------------------------------- 色块 */
+.swatch {
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.swatch:hover {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* --------------------------------------------------------------- 标签页 */
+.tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--border-soft);
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.tabs button {
+  border: none;
+  background: transparent;
+  color: var(--text-2);
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color 0.12s, border-color 0.12s;
+}
+.tabs button:hover {
+  color: var(--accent);
+}
+.tabs button.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------- 表格 */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-2);
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  background: var(--bg-alt);
+  position: sticky;
+  top: 0;
+}
+.table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  color: var(--text);
+}
+.table tr:hover td {
+  background: var(--hover-bg);
+}
+
+/* --------------------------------------------------------------- 徽标 */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  background: var(--bg-alt);
+  color: var(--text-2);
+  border: 1px solid var(--border-soft);
+}
+.badge-accent {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+html[data-theme='dark'] .badge-accent {
+  background: #3a3020;
+  color: #ffb74d;
+}
+
+/* --------------------------------------------------------------- 进度条 */
+.progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border-soft);
+  overflow: hidden;
+}
+.progress > i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+  transition: width 0.25s;
+}
+
+/* --------------------------------------------------------------- 提示条 */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 42px;
+  transform: translateX(-50%);
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  padding: 8px 18px;
+  font-size: 13px;
+  box-shadow: var(--shadow);
+  z-index: 9999;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------- 分隔线 */
+.hsep {
+  height: 1px;
+  background: var(--border-soft);
+  border: none;
+  margin: 10px 0;
+}
+
+/* --------------------------------------------------------------- 键值行 */
+.kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  font-size: 12.5px;
+}
+.kv > span:first-child {
+  color: var(--text-dim);
+}
+.kv > span:last-child {
+  color: var(--text);
+  font-weight: 500;
+}

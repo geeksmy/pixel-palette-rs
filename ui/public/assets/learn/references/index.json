@@ -1,0 +1,94 @@
+{
+  "references": [
+    {
+      "id": "basic_01_square",
+      "path": "level1_basic/basic_01_square.png",
+      "skill": "basic.solid",
+      "difficulty": 1,
+      "w": 16,
+      "h": 16,
+      "name": "纯色方块"
+    },
+    {
+      "id": "basic_02_two_squares",
+      "path": "level1_basic/basic_02_two_squares.png",
+      "skill": "basic.solid",
+      "difficulty": 1,
+      "w": 16,
+      "h": 16,
+      "name": "两个方块"
+    },
+    {
+      "id": "basic_03_h_line",
+      "path": "level1_basic/basic_03_h_line.png",
+      "skill": "basic.line",
+      "difficulty": 1,
+      "w": 16,
+      "h": 16,
+      "name": "水平线"
+    },
+    {
+      "id": "basic_04_v_line",
+      "path": "level1_basic/basic_04_v_line.png",
+      "skill": "basic.line",
+      "difficulty": 1,
+      "w": 16,
+      "h": 16,
+      "name": "垂直线"
+    },
+    {
+      "id": "basic_05_diag_line",
+      "path": "level1_basic/basic_05_diag_line.png",
+      "skill": "basic.line",
+      "difficulty": 1,
+      "w": 16,
+      "h": 16,
+      "name": "斜线"
+    },
+    {
+      "id": "basic_06_circle_small",
+      "path": "level1_basic/basic_06_circle_small.png",
+      "skill": "basic.circle",
+      "difficulty": 1,
+      "w": 8,
+      "h": 8,
+      "name": "小圆"
+    },
+    {
+      "id": "basic_07_circle_16",
+      "path": "level1_basic/basic_07_circle_16.png",
+      "skill": "basic.circle",
+      "difficulty": 1,
+      "w": 16,
+      "h": 16,
+      "name": "圆"
+    },
+    {
+      "id": "basic_08_ellipse",
+      "path": "level1_basic/basic_08_ellipse.png",
+      "skill": "basic.circle",
+      "difficulty": 1,
+      "w": 16,
+      "h": 12,
+      "name": "椭圆"
+    },
+    {
+      "id": "basic_09_rect_hollow",
+      "path": "level1_basic/basic_09_rect_hollow.png",
+      "skill": "basic.rect",
+      "difficulty": 1,
+      "w": 16,
+      "h": 16,
+      "name": "空心矩形"
+    },
+    {
+      "id": "basic_10_rect_solid",
+      "path": "level1_basic/basic_10_rect_solid.png",
+      "skill": "basic.rect",
+      "difficulty": 1,
+      "w": 16,
+      "h": 16,
+      "name": "实心矩形"
+    }
+  ]
+}
