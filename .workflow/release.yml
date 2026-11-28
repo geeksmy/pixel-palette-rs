@@ -1,0 +1,142 @@
+version: '1.0'
+name: pixelpalette-release
+displayName: PixelPalette 发版 · 三平台
+
+# 推送 v 开头的 tag 即触发，例如：
+#   git tag v1.8 && git push origin v1.8
+#
+# 流程：三个平台各编译一份安装包 → 统一交给 release@gitee 创建 Release 并上传附件。
+#
+# 为什么三个平台都要自建主机组：
+#   Gitee Go 的云端构建机只有 Linux（CentOS 7.6 系镜像），而 Tauri 2 依赖
+#   webkit2gtk-4.1（Ubuntu 22.04 起才提供），云端装不上；macOS 的 .app/.dmg
+#   必须在 macOS 上出（需要 Xcode 与 Apple SDK），Windows 的 NSIS/MSI 需要在
+#   Windows 上出（需要 MSVC 与 WebView2）。
+#
+# 一次性准备（详见仓库根目录 GITEE_SETUP.md）：
+#   1. 仓库页 →「流水线」→ 开通 Gitee Go
+#   2. 「管理 → 主机管理」建三个主机组，唯一标识分别为
+#      linux-builders / mac-builders / win-builders
+#   3. 每台机器装 Agent 并「关联仓库」授权
+#
+# 主机组 id 不一样时，改下面各 step 的 hostGroupID 即可。
+
+triggers:
+  push:
+    tags:
+      prefix:
+        - v
+
+stages:
+  # ── Linux ────────────────────────────────────────────────────────────────
+  - name: build_linux
+    displayName: 构建 Linux 安装包
+    strategy: naturally
+    trigger: auto
+    steps:
+      - step: shell@agent
+        name: build_linux
+        displayName: 编译 deb / AppImage
+        hostGroupID: linux-builders
+        script: |
+          set -euo pipefail
+          # tag 触发时 Gitee Go 把 tag 名放在 GITEE_BRANCH，分支触发时是 main
+          export GITEE_TAG="${GITEE_BRANCH:-}"
+          export GITEE_REF_NAME="${GITEE_BRANCH:-}"
+
+          source scripts/ci/lib.sh
+          ensure_toolchain
+
+          bash scripts/ci/build.sh linux-x64
+          ls -lh dist-out
+        # 产物已在 build.sh 末尾复制到仓库根目录（stage_artifacts）。
+        # 按根目录路径声明，release@gitee 恢复后路径与 assertFiles 一致。
+        artifacts:
+          - name: LINUX_PACKAGES
+            path:
+              - PixelPalette-linux-x64.deb
+              - PixelPalette-linux-x64.AppImage
+
+  # ── macOS ────────────────────────────────────────────────────────────────
+  - name: build_macos
+    displayName: 构建 macOS 安装包
+    strategy: naturally
+    trigger: auto
+    steps:
+      - step: shell@agent
+        name: build_macos
+        displayName: 编译 arm64 / x64 dmg
+        hostGroupID: mac-builders
+        script: |
+          set -euo pipefail
+          export GITEE_TAG="${GITEE_BRANCH:-}"
+          export GITEE_REF_NAME="${GITEE_BRANCH:-}"
+
+          source scripts/ci/lib.sh
+          ensure_toolchain
+
+          # Apple Silicon 上装 x86_64 target 就能交叉产出 Intel 包
+          bash scripts/ci/build.sh macos-arm64
+          bash scripts/ci/build.sh macos-x64
+          ls -lh dist-out
+        artifacts:
+          - name: MACOS_PACKAGES
+            path:
+              - PixelPalette-macos-arm64.dmg
+              - PixelPalette-macos-x64.dmg
+
+  # ── Windows ──────────────────────────────────────────────────────────────
+  - name: build_windows
+    displayName: 构建 Windows 安装包
+    strategy: naturally
+    trigger: auto
+    steps:
+      - step: shell@agent
+        name: build_windows
+        displayName: 编译 NSIS / MSI
+        hostGroupID: win-builders
+        script: |
+          set -euo pipefail
+          export GITEE_TAG="${GITEE_BRANCH:-}"
+          export GITEE_REF_NAME="${GITEE_BRANCH:-}"
+
+          source scripts/ci/lib.sh
+          ensure_toolchain
+
+          bash scripts/ci/build.sh windows-x64
+          ls -lh dist-out
+        artifacts:
+          - name: WINDOWS_PACKAGES
+            path:
+              - PixelPalette-windows-x64-setup.exe
+              - PixelPalette-windows-x64.msi
+
+  # ── 发布 ─────────────────────────────────────────────────────────────────
+  - name: release
+    displayName: 发布 Release
+    strategy: naturally
+    trigger: auto
+    steps:
+      - step: release@gitee
+        name: release_gitee
+        displayName: Gitee Release
+        # tag 触发时 GITEE_BRANCH 就是 tag 名（v1.8）
+        releaseName: PixelPalette ${GITEE_BRANCH}
+        # 读取仓库里的发版说明
+        description: RELEASE_NOTES.md
+        # 复用已存在的 tag；不存在就基于当前 commit 建
+        tagName: ${GITEE_BRANCH}
+        upstreamArtifact:
+          - LINUX_PACKAGES
+          - MACOS_PACKAGES
+          - WINDOWS_PACKAGES
+        # 附件路径以源码根目录为基准，不支持通配符，所以文件名必须固定
+        assertFiles:
+          - ./PixelPalette-linux-x64.deb
+          - ./PixelPalette-linux-x64.AppImage
+          - ./PixelPalette-macos-arm64.dmg
+          - ./PixelPalette-macos-x64.dmg
+          - ./PixelPalette-windows-x64-setup.exe
+          - ./PixelPalette-windows-x64.msi
+        prerelease: false
+        allowUpdate: true

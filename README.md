@@ -140,26 +140,24 @@ cd ui && npx vite build   # 前端类型/模板与打包校验
 
 ## 自动发版（Gitee Go）
 
-推一个 `v` 开头的 tag 就会触发 `.workflow/` 下的流水线，自动构建各平台安装包并创建 Release：
+推一个 `v` 开头的 tag 就会触发 `.workflow/release.yml`，自动构建三平台安装包
+并创建 Release（走官方 `release@gitee` 插件，不需要自己配 token）：
 
 ```bash
 git tag v1.8
 git push origin v1.8
 ```
 
-| 流水线 | 构建机 | 产物 |
+| 阶段 | 主机组 | 产物 |
 | --- | --- | --- |
-| `.workflow/release-linux.yml` | Gitee 云端 Linux（自动，无需准备） | `.deb`、`.AppImage` |
-| `.workflow/release-macos.yml` | 自建 macOS 主机组 `mac-builders` | arm64 / x64 的 `.dmg` |
-| `.workflow/release-windows.yml` | 自建 Windows 主机组 `win-builders` | `-setup.exe`、`.msi` |
+| `build_linux` | `linux-builders` | `.deb`、`.AppImage` |
+| `build_macos` | `mac-builders` | arm64 / x64 的 `.dmg` |
+| `build_windows` | `win-builders` | `-setup.exe`、`.msi` |
+| `release` | 平台托管 | Release + 6 个附件 |
 
-Gitee 云端构建机只有 Linux，macOS / Windows 必须在对应系统的机器上出，所以要自建主机组
-（Gitee 仓库页 →「管理」→「主机管理」，注册 Agent 后授权本仓库）。
-主机组 id 不叫 `mac-builders` / `win-builders` 时，改对应 yml 里的 `hostGroupID`。
-
-发布需要一次性配置环境变量 `GITEE_TOKEN`（仓库页 →「管理」→「环境变量」，
-令牌在 https://gitee.com/profile/personal_access_tokens 生成，勾选 `projects` 权限）。
-没配也能构建成功，只是跳过上传，产物在流水线的 `dist-out/` 制品里下载。
+三个平台都要自建主机组：Gitee 云端构建机只有 Linux（CentOS 7.6 系镜像），
+装不上 Tauri 2 需要的 `webkit2gtk-4.1`；macOS / Windows 更不可能在云端出包。
+完整准备步骤见 [GITEE_SETUP.md](GITEE_SETUP.md)。
 
 本地想验证某个平台的构建，直接跑脚本（和流水线里跑的是同一份）：
 
