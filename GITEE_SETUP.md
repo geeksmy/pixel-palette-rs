@@ -30,16 +30,17 @@ Gitee Go 的云端构建机只有 Linux（CentOS 7.6 系镜像），而本项目
 
 ### 2. 建三个主机组
 
-「管理 → 功能设置 → 主机管理」新建主机组，**唯一标识**分别填：
+个人账号入口：<https://gitee.com/profile/host_groups>
+（头像 → 设置 → 左侧「安全设置」→「计算资源管理 / 主机管理」）。
+企业版则在「企业版 → 管理 → 功能设置 → 主机管理」。
+
+新建主机组，**唯一标识**分别填：
 
 - `linux-builders`
 - `mac-builders`
 - `win-builders`
 
 标识不一样时，改 `.workflow/release.yml` 里对应 step 的 `hostGroupID`。
-
-> 主机管理入口在企业版后台。个人仓库若看不到该入口，说明当前账号没有可用的主机组能力，
-> 只能退回到「本地/自己的 CI 跑 `scripts/ci/build.sh`，再手动上传 Release」。
 
 ### 3. 在每台机器上装 Agent 并授权
 
