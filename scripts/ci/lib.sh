@@ -30,14 +30,13 @@ ensure_toolchain() {
   log "cargo $(cargo --version | cut -d' ' -f2) / node $(node -v)"
 }
 
-# 解析当前构建对应的 tag：优先显式传入，其次各 CI 平台的变量，最后 git 精确 tag
+# 解析当前构建对应的 tag：优先显式传入，其次 GitHub Actions 的变量，最后 git 精确 tag
 # 回落到 "v<Cargo 版本>"。
-#   RELEASE_TAG      我们自己在 workflow 里显式传的
+#   RELEASE_TAG      我们在 workflow 里显式传的
 #   GITHUB_REF_NAME  GitHub Actions 在 tag 触发时给的就是 tag 名
-#   GITEE_BRANCH     Gitee Go 在 tag 触发时把 tag 名放在这里（没有 GITEE_REF_NAME）
 resolve_tag() {
-  local t="${RELEASE_TAG:-${GITEE_TAG:-${GITEE_REF_NAME:-${GITHUB_REF_NAME:-${GITEE_BRANCH:-}}}}}"
-  # 分支触发的 GITEE_BRANCH 是 main/master 之类，不是 tag
+  local t="${RELEASE_TAG:-${GITHUB_REF_NAME:-}}"
+  # 分支触发时 GITHUB_REF_NAME 是 main 之类，不是 tag
   if [[ -n "$t" && ! "$t" =~ ^v?[0-9]+\.[0-9]+ ]]; then
     t=""
   fi
@@ -136,8 +135,7 @@ make_dmg() {
 # 把产物收集到 dist-out/，文件名换成稳定的规范名（不含版本号）。
 # 用法：collect <platform-label>   e.g. collect macos-arm64
 #
-# 为什么用稳定名：Gitee Go 的 release@gitee 插件要求 assertFiles 写死相对路径，
-# 不支持通配符，文件名里带版本号就没法在 yml 里静态写出来。
+# 为什么用稳定名：文件名里带版本号的话，下载页和脚本就得跟着版本改；
 # 版本号体现在 Release 名称与 tag 上，不体现在文件名上。
 collect() {
   local label="$1" root out triple base
@@ -196,19 +194,4 @@ collect() {
   [[ $found -gt 0 ]] || die "没有在 $base 下找到任何安装包"
   log "已收集 $found 个产物到 dist-out/"
   ls -lh "$out"
-}
-
-# 把 dist-out/ 里的产物复制一份到仓库根目录。
-# Gitee Go 的 release@gitee 插件按「源码根目录的相对路径」找附件，
-# 根目录文件在阶段之间传递最稳（参考 Gitee 官方示例的做法）。
-stage_artifacts() {
-  local root f
-  root="$(repo_root)"
-  [[ -d "$root/dist-out" ]] || die "dist-out/ 不存在，先跑 build.sh"
-  for f in "$root"/dist-out/*; do
-    [[ -f "$f" ]] || continue
-    cp -f "$f" "$root/"
-  done
-  log "产物已复制到仓库根目录（供 release@gitee 上传）"
-  ls -lh "$root"/PixelPalette-* 2>/dev/null || true
 }

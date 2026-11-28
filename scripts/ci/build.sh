@@ -2,7 +2,7 @@
 # 单平台构建入口。用法：bash scripts/ci/build.sh <platform>
 #   macos-arm64 | macos-x64 | linux-x64 | windows-x64
 #
-# 由 .workflow/*.yml 调用；本地也可直接跑（需已装 Rust / Node）。
+# 由 .github/workflows/release.yml 调用；本地也可直接跑（需已装 Rust / Node）。
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
@@ -17,8 +17,8 @@ log "构建平台：$PLATFORM"
 ensure_toolchain
 
 # tag 触发时用 tag 名定版本，否则沿用仓库里的版本
-# 注意用 resolve_tag 而不是直接读 GITEE_TAG：Gitee Go 在 tag 触发时可能把 tag 名
-# 放进 GITEE_BRANCH，也可能留空，resolve_tag 会依次尝试并回落到 git describe。
+# 用 resolve_tag 而不是直接读 GITHUB_REF_NAME：本地手动跑时没有这个变量，
+# resolve_tag 会回落到 git describe 或 Cargo 版本。
 apply_version "$(derive_version "$(resolve_tag)")"
 
 build_frontend
@@ -79,7 +79,5 @@ if [[ "$PLATFORM" == macos-* ]]; then
 fi
 
 collect "$PLATFORM"
-# 复制到仓库根目录：Gitee Go 的 release@gitee 插件按源码根相对路径找附件
-stage_artifacts
 
 log "构建完成：$PLATFORM"

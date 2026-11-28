@@ -5,5 +5,3 @@
 npm-debug.log*
 .DS_Store
 /dist-out/
-# CI 构建产物暂存到仓库根目录，供 release@gitee 上传，不要提交
-/PixelPalette-*

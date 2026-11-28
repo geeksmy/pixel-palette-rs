@@ -163,11 +163,6 @@ Linux 选 `ubuntu-22.04` 是因为 `webkit2gtk-4.1` 从这个版本起才进官�
 
 也可以在 Actions 页面手动触发（`workflow_dispatch`），填 `tag` 指定要发布的版本。
 
-> Gitee 镜像仓库已不再维护。`.workflow/release.yml` 与
-> [GITEE_SETUP.md](GITEE_SETUP.md) 保留在仓库里，需要时可以在 Gitee 重新建仓库并用
-> Gitee Go 发版；但 Gitee Go 的云端构建机只有 Linux，macOS / Windows 得自建主机组，
-> 所以默认用 GitHub Actions。
-
 本地想验证某个平台的构建，直接跑脚本（和流水线里跑的是同一份）：
 
 ```bash
