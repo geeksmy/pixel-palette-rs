@@ -1,6 +1,6 @@
 name: Release
 
-# 推 v 开头的 tag 即自动出 macOS(arm64 + x64) 与 Windows 安装包，并创建 Release。
+# 推 v 开头的 tag 即自动出 macOS(arm64 + x64) / Windows / Linux 安装包，并创建 Release。
 # 也可以在 Actions 页面手动触发，指定要发布的 tag。
 on:
   push:
@@ -120,10 +120,62 @@ jobs:
             dist-out/*.msi
           if-no-files-found: error
 
-  # ── 发布：把两个平台的产物挂到同一个 Release 上 ─────────────────────────────
+  # ── Linux：deb + AppImage ──────────────────────────────────────────────────
+  linux:
+    name: Linux
+    # 22.04 是官方支持 webkit2gtk-4.1 的最低版本，比 latest 稳
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 安装 Tauri 系统依赖
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev build-essential curl wget file \
+            libxdo-dev libssl-dev libayatana-appindicator3-dev \
+            librsvg2-dev patchelf rpm
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-gnu
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: '. -> target'
+
+      - name: 安装前端依赖
+        run: npm ci --no-audit --no-fund
+        working-directory: ui
+
+      - name: 构建 deb / AppImage
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: bash scripts/ci/build.sh linux-x64
+
+      - name: 列出产物
+        run: ls -lh "$DIST_DIR"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-packages
+          path: |
+            dist-out/*.deb
+            dist-out/*.AppImage
+          if-no-files-found: error
+
+  # ── 发布：把三个平台的产物挂到同一个 Release 上 ─────────────────────────────
   release:
     name: Publish Release
-    needs: [macos, windows]
+    needs: [macos, windows, linux]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

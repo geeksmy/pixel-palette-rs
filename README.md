@@ -154,16 +154,19 @@ git push github v1.8
 | --- | --- | --- |
 | `macos` | `macos-latest`（arm64） | `PixelPalette-macos-arm64.dmg`、`PixelPalette-macos-x64.dmg` |
 | `windows` | `windows-latest` | `PixelPalette-windows-x64-setup.exe`、`PixelPalette-windows-x64.msi` |
-| `release` | `ubuntu-latest` | 汇总两个 job 的产物，`gh release create` 建 Release |
+| `linux` | `ubuntu-22.04` | `PixelPalette-linux-x64.deb`、`PixelPalette-linux-x64.AppImage` |
+| `release` | `ubuntu-latest` | 汇总三个 job 的产物，`gh release create` 建 Release |
 
 macOS 的 Intel 包由 arm64 机器交叉编译（`rustup target add x86_64-apple-darwin`）。
 Windows 上 `scripts/ci/build.sh` 用 Git Bash 跑，和本地是同一份脚本。
+Linux 选 `ubuntu-22.04` 是因为 `webkit2gtk-4.1` 从这个版本起才进官方源。
 
 也可以在 Actions 页面手动触发（`workflow_dispatch`），填 `tag` 指定要发布的版本。
 
-> 仓库同时镜像在 Gitee（`origin`），那边的 Gitee Go 流水线见
-> [GITEE_SETUP.md](GITEE_SETUP.md)。Gitee Go 的云端构建机只有 Linux，
-> macOS / Windows 需要自建主机组，所以默认用 GitHub Actions 发版。
+> Gitee 镜像仓库已不再维护。`.workflow/release.yml` 与
+> [GITEE_SETUP.md](GITEE_SETUP.md) 保留在仓库里，需要时可以在 Gitee 重新建仓库并用
+> Gitee Go 发版；但 Gitee Go 的云端构建机只有 Linux，macOS / Windows 得自建主机组，
+> 所以默认用 GitHub Actions。
 
 本地想验证某个平台的构建，直接跑脚本（和流水线里跑的是同一份）：
 
