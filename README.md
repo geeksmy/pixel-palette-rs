@@ -140,8 +140,8 @@ cd ui && npx vite build   # 前端类型/模板与打包校验
 
 ## 自动发版（Gitee Go）
 
-推一个 `v` 开头的 tag 就会触发 `.workflow/release.yml`，自动构建三平台安装包
-并创建 Release（走官方 `release@gitee` 插件，不需要自己配 token）：
+推一个 `v` 开头的 tag 就会触发 `.workflow/release.yml`，自动构建 macOS / Windows
+安装包并创建 Release（走官方 `release@gitee` 插件，不需要自己配 token）：
 
 ```bash
 git tag v1.8
@@ -150,14 +150,13 @@ git push origin v1.8
 
 | 阶段 | 主机组 | 产物 |
 | --- | --- | --- |
-| `build_linux` | `linux-builders` | `.deb`、`.AppImage` |
 | `build_macos` | `mac-builders` | arm64 / x64 的 `.dmg` |
 | `build_windows` | `win-builders` | `-setup.exe`、`.msi` |
-| `release` | 平台托管 | Release + 6 个附件 |
+| `release` | 平台托管 | Release + 4 个附件 |
 
-三个平台都要自建主机组：Gitee 云端构建机只有 Linux（CentOS 7.6 系镜像），
-装不上 Tauri 2 需要的 `webkit2gtk-4.1`；macOS / Windows 更不可能在云端出包。
-完整准备步骤见 [GITEE_SETUP.md](GITEE_SETUP.md)。
+macOS、Windows 都要自建主机组：Gitee 云端构建机只有 Linux（CentOS 7.6 系镜像），
+出不了 `.app` / `.dmg`（需要 Xcode 与 Apple SDK），也出不了 NSIS / MSI。
+本项目不发布 Linux 版本。完整准备步骤见 [GITEE_SETUP.md](GITEE_SETUP.md)。
 
 本地想验证某个平台的构建，直接跑脚本（和流水线里跑的是同一份）：
 

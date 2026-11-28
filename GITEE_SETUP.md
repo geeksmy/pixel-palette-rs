@@ -1,6 +1,6 @@
 # Gitee Go 自动发版配置
 
-推一个 `v` 开头的 tag，自动构建三平台安装包并创建 Release：
+推一个 `v` 开头的 tag，自动构建 macOS / Windows 安装包并创建 Release：
 
 ```bash
 git tag v1.8
@@ -9,17 +9,19 @@ git push origin v1.8
 
 流水线定义在 `.workflow/release.yml`，构建逻辑在 `scripts/ci/`。
 
+> 本项目不发布 Linux 版本。`scripts/ci/build.sh` 里仍保留了 `linux-x64` 分支，
+> 需要时可以本地手动出 `.deb` / `.AppImage`。
+
 ## 为什么需要自建主机组
 
-Gitee Go 的云端构建机只有 Linux（CentOS 7.6 系镜像），而本项目三平台都用 Tauri 2：
+Gitee Go 的云端构建机只有 Linux（CentOS 7.6 系镜像），而本项目用 Tauri 2：
 
 | 平台 | 为什么云端跑不了 |
 | --- | --- |
-| Linux | Tauri 2 依赖 `webkit2gtk-4.1`，Ubuntu 22.04 起才提供，CentOS 7.6 镜像装不上 |
 | macOS | 需要在 macOS 上编译（Xcode + Apple SDK），云端没有 macOS 机器 |
 | Windows | 需要 MSVC 工具链 + WebView2 出 NSIS/MSI，云端没有 Windows 机器 |
 
-所以三个平台各要一台自己的机器，注册成 Gitee Go 主机组。
+所以 macOS、Windows 各要一台自己的机器，注册成 Gitee Go 主机组。
 
 ## 一次性准备
 
@@ -28,7 +30,7 @@ Gitee Go 的云端构建机只有 Linux（CentOS 7.6 系镜像），而本项目
 仓库页 →「流水线」→ 开通。每个仓库赠 200 分钟免费构建时长，个人账号每月另有 500 分钟。
 账号需绑定手机号才能开通。
 
-### 2. 建三个主机组
+### 2. 建两个主机组
 
 个人账号入口：<https://gitee.com/profile/host_groups>
 （头像 → 设置 → 左侧「安全设置」→「计算资源管理 / 主机管理」）。
@@ -36,7 +38,6 @@ Gitee Go 的云端构建机只有 Linux（CentOS 7.6 系镜像），而本项目
 
 新建主机组，**唯一标识**分别填：
 
-- `linux-builders`
 - `mac-builders`
 - `win-builders`
 
@@ -55,26 +56,18 @@ nohup java -jar agent.jar \
 跑起来看到 `Agent started success!` 后，回页面勾选主机 →「添加主机」，
 再在主机组里「关联仓库」选中本仓库。
 
-Agent 需要 JDK 1.6+。
+Agent 需要 JDK 1.6+。找不到 `java` 时用完整路径，例如
+`/root/wei/gitee_go_agent/jdk4agent/jdk1.8.0_251/bin/java`。
 
 ### 4. 机器上要有的东西
 
-三台机器都需要 **Node 20+**（Vite 6 要求）。Rust 不用预装，`scripts/ci/lib.sh` 的
+两台机器都需要 **Node 20+**（Vite 6 要求）。Rust 不用预装，`scripts/ci/lib.sh` 的
 `ensure_toolchain` 会自动用 rustup 装（`--profile minimal`）。
 
 | 平台 | 额外依赖 |
 | --- | --- |
-| Linux | `libwebkit2gtk-4.1-dev`、`build-essential`、`libssl-dev`、`libayatana-appindicator3-dev`、`librsvg2-dev`、`patchelf`、`rpm`、`libxdo-dev` |
 | macOS | Xcode Command Line Tools（`xcode-select --install`） |
 | Windows | MSVC Build Tools（含 Windows SDK）、WebView2 Runtime；脚本在 Git Bash 下跑 |
-
-Linux 一条命令装齐：
-
-```bash
-sudo apt-get update && sudo apt-get install -y --no-install-recommends \
-  libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev \
-  libayatana-appindicator3-dev librsvg2-dev patchelf rpm
-```
 
 ### 5. 不用配 `GITEE_TOKEN`
 
@@ -88,8 +81,6 @@ sudo apt-get update && sudo apt-get install -y --no-install-recommends \
 （版本号体现在 tag 与 Release 名称上）：
 
 ```
-PixelPalette-linux-x64.deb
-PixelPalette-linux-x64.AppImage
 PixelPalette-macos-arm64.dmg
 PixelPalette-macos-x64.dmg
 PixelPalette-windows-x64-setup.exe
@@ -104,7 +95,7 @@ PixelPalette-windows-x64.msi
 不用等流水线，直接在本机跑同一份脚本：
 
 ```bash
-bash scripts/ci/build.sh macos-arm64    # 或 macos-x64 / linux-x64 / windows-x64
+bash scripts/ci/build.sh macos-arm64    # 或 macos-x64 / windows-x64 / linux-x64
 ls -lh dist-out
 ```
 
@@ -126,4 +117,4 @@ bash 里 `"$VAR"` 紧跟中文字符时，全角字符的 UTF-8 首字节会被�
 
 **Gitee 云端的 `build@nodejs` 镜像版本很老**
 官方文档列的是 8.16.2 ~ 15.12.0。本项目要求 Node 20+，
-所以 Linux 也走 `shell@agent` 自建主机，不用云端的 nodejs 插件。
+所以全部走 `shell@agent` 自建主机，不用云端的 nodejs 插件。

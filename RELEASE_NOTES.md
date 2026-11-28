@@ -9,18 +9,16 @@ PixelPalette v1.8 — Rust + Tauri 重写版
 | --- | --- | --- |
 | macOS（Apple Silicon） | `PixelPalette-macos-arm64.dmg` | M1 / M2 / M3 / M4 |
 | macOS（Intel） | `PixelPalette-macos-x64.dmg` | x86_64 |
-| Windows | `PixelPalette-windows-x64-setup.exe` | 需要 WebView2（Win10 1803+ 一般已内置） |
-| Linux | `PixelPalette-linux-x64.deb` | Debian / Ubuntu，`sudo dpkg -i` |
-| Linux | `PixelPalette-linux-x64.AppImage` | 加执行权限后直接运行 |
+| Windows | `PixelPalette-windows-x64-setup.exe` | NSIS 安装包，需要 WebView2（Win10 1803+ 一般已内置） |
+| Windows | `PixelPalette-windows-x64.msi` | MSI 安装包，适合域环境批量部署 |
 
 **安装说明**
 
 - **macOS**：打开 dmg，把 PixelPalette 拖进「应用程序」。未做公证签名，首次打开若提示
   「无法验证开发者」，请在 Finder 里右键 → 打开，或执行
   `xattr -dr com.apple.quarantine /Applications/PixelPalette.app`。
-- **Windows**：运行 setup exe。若提示缺少 WebView2，装一下微软的
+- **Windows**：运行 setup exe 或 msi。若提示缺少 WebView2，装一下微软的
   [Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。
-- **Linux**：deb 用 `sudo dpkg -i` 安装；AppImage 先 `chmod +x` 再直接运行。
 
 **这个版本做了什么**
 

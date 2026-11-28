@@ -1,22 +1,20 @@
 version: '1.0'
 name: pixelpalette-release
-displayName: PixelPalette 发版 · 三平台
+displayName: PixelPalette 发版 · macOS + Windows
 
 # 推送 v 开头的 tag 即触发，例如：
 #   git tag v1.8 && git push origin v1.8
 #
-# 流程：三个平台各编译一份安装包 → 统一交给 release@gitee 创建 Release 并上传附件。
+# 流程：macOS / Windows 各编译一份安装包 → 统一交给 release@gitee 创建 Release 并上传附件。
 #
-# 为什么三个平台都要自建主机组：
-#   Gitee Go 的云端构建机只有 Linux（CentOS 7.6 系镜像），而 Tauri 2 依赖
-#   webkit2gtk-4.1（Ubuntu 22.04 起才提供），云端装不上；macOS 的 .app/.dmg
-#   必须在 macOS 上出（需要 Xcode 与 Apple SDK），Windows 的 NSIS/MSI 需要在
-#   Windows 上出（需要 MSVC 与 WebView2）。
+# 为什么两台都要自建主机组：
+#   Gitee Go 的云端构建机只有 Linux（CentOS 7.6 系镜像），出不了 .app/.dmg
+#   （需要 macOS + Xcode + Apple SDK），也出不了 NSIS/MSI（需要 Windows + MSVC + WebView2）。
+#   本项目不发布 Linux 版本，所以没有 Linux 阶段。
 #
 # 一次性准备（详见仓库根目录 GITEE_SETUP.md）：
 #   1. 仓库页 →「流水线」→ 开通 Gitee Go
-#   2. 「管理 → 主机管理」建三个主机组，唯一标识分别为
-#      linux-builders / mac-builders / win-builders
+#   2. 建两个主机组，唯一标识分别为 mac-builders / win-builders
 #   3. 每台机器装 Agent 并「关联仓库」授权
 #
 # 主机组 id 不一样时，改下面各 step 的 hostGroupID 即可。
@@ -28,35 +26,6 @@ triggers:
         - v
 
 stages:
-  # ── Linux ────────────────────────────────────────────────────────────────
-  - name: build_linux
-    displayName: 构建 Linux 安装包
-    strategy: naturally
-    trigger: auto
-    steps:
-      - step: shell@agent
-        name: build_linux
-        displayName: 编译 deb / AppImage
-        hostGroupID: linux-builders
-        script: |
-          set -euo pipefail
-          # tag 触发时 Gitee Go 把 tag 名放在 GITEE_BRANCH，分支触发时是 main
-          export GITEE_TAG="${GITEE_BRANCH:-}"
-          export GITEE_REF_NAME="${GITEE_BRANCH:-}"
-
-          source scripts/ci/lib.sh
-          ensure_toolchain
-
-          bash scripts/ci/build.sh linux-x64
-          ls -lh dist-out
-        # 产物已在 build.sh 末尾复制到仓库根目录（stage_artifacts）。
-        # 按根目录路径声明，release@gitee 恢复后路径与 assertFiles 一致。
-        artifacts:
-          - name: LINUX_PACKAGES
-            path:
-              - PixelPalette-linux-x64.deb
-              - PixelPalette-linux-x64.AppImage
-
   # ── macOS ────────────────────────────────────────────────────────────────
   - name: build_macos
     displayName: 构建 macOS 安装包
@@ -127,13 +96,10 @@ stages:
         # 复用已存在的 tag；不存在就基于当前 commit 建
         tagName: ${GITEE_BRANCH}
         upstreamArtifact:
-          - LINUX_PACKAGES
           - MACOS_PACKAGES
           - WINDOWS_PACKAGES
         # 附件路径以源码根目录为基准，不支持通配符，所以文件名必须固定
         assertFiles:
-          - ./PixelPalette-linux-x64.deb
-          - ./PixelPalette-linux-x64.AppImage
           - ./PixelPalette-macos-arm64.dmg
           - ./PixelPalette-macos-x64.dmg
           - ./PixelPalette-windows-x64-setup.exe
