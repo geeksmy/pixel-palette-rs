@@ -63,7 +63,14 @@ fi
 log "开始 tauri build（bundle: ${BUNDLE_TARGETS}）"
 # tauri CLI 从仓库根运行：Cargo.toml 在根，前端在 ui/（tauri.conf.json 的 frontendDist 指向 ui/dist）
 TAURI_BIN="$ROOT/ui/node_modules/.bin/tauri"
-[[ -x "$TAURI_BIN" ]] || die "找不到 tauri CLI（ui/node_modules/.bin/tauri），请先执行 npm ci"
+if [[ ! -x "$TAURI_BIN" ]]; then
+  # Windows 上 npm 只保证生成 tauri.cmd，没有可直接执行的 shell 垫片
+  if [[ -f "$TAURI_BIN.cmd" ]]; then
+    TAURI_BIN="$TAURI_BIN.cmd"
+  else
+    die "找不到 tauri CLI（ui/node_modules/.bin/tauri），请先执行 npm ci"
+  fi
+fi
 "$TAURI_BIN" build "${TAURI_TARGET_ARGS[@]}" --bundles "$BUNDLE_TARGETS"
 
 # macOS 额外用 hdiutil 打 dmg：放进 .app 和 /Applications 软链，用户拖拽安装

@@ -30,10 +30,13 @@ ensure_toolchain() {
   log "cargo $(cargo --version | cut -d' ' -f2) / node $(node -v)"
 }
 
-# 解析当前构建对应的 tag：优先流水线变量，其次 git 精确 tag，最后回落到 "v<Cargo 版本>"
-# Gitee Go 在 tag 触发时会把 tag 名放进 GITEE_BRANCH（没有独立的 GITEE_REF_NAME）
+# 解析当前构建对应的 tag：优先显式传入，其次各 CI 平台的变量，最后 git 精确 tag
+# 回落到 "v<Cargo 版本>"。
+#   RELEASE_TAG      我们自己在 workflow 里显式传的
+#   GITHUB_REF_NAME  GitHub Actions 在 tag 触发时给的就是 tag 名
+#   GITEE_BRANCH     Gitee Go 在 tag 触发时把 tag 名放在这里（没有 GITEE_REF_NAME）
 resolve_tag() {
-  local t="${GITEE_TAG:-${GITEE_REF_NAME:-${GITEE_BRANCH:-}}}"
+  local t="${RELEASE_TAG:-${GITEE_TAG:-${GITEE_REF_NAME:-${GITHUB_REF_NAME:-${GITEE_BRANCH:-}}}}}"
   # 分支触发的 GITEE_BRANCH 是 main/master 之类，不是 tag
   if [[ -n "$t" && ! "$t" =~ ^v?[0-9]+\.[0-9]+ ]]; then
     t=""
