@@ -138,30 +138,37 @@ cargo test        # 10 个单测：颜色往返、擦除填充、备份编解码
 cd ui && npx vite build   # 前端类型/模板与打包校验
 ```
 
-## 自动发版（Gitee Go）
+## 自动发版
 
-推一个 `v` 开头的 tag 就会触发 `.workflow/release.yml`，自动构建 macOS / Windows
-安装包并创建 Release（走官方 `release@gitee` 插件，不需要自己配 token）：
+推一个 `v` 开头的 tag，GitHub Actions 会自动在托管的 macOS / Windows 机器上
+构建安装包并创建 Release：
 
 ```bash
 git tag v1.8
-git push origin v1.8
+git push github v1.8
 ```
 
-| 阶段 | 主机组 | 产物 |
-| --- | --- | --- |
-| `build_macos` | `mac-builders` | arm64 / x64 的 `.dmg` |
-| `build_windows` | `win-builders` | `-setup.exe`、`.msi` |
-| `release` | 平台托管 | Release + 4 个附件 |
+流水线定义在 `.github/workflows/release.yml`：
 
-macOS、Windows 都要自建主机组：Gitee 云端构建机只有 Linux（CentOS 7.6 系镜像），
-出不了 `.app` / `.dmg`（需要 Xcode 与 Apple SDK），也出不了 NSIS / MSI。
-本项目不发布 Linux 版本。完整准备步骤见 [GITEE_SETUP.md](GITEE_SETUP.md)。
+| job | 运行环境 | 产物 |
+| --- | --- | --- |
+| `macos` | `macos-latest`（arm64） | `PixelPalette-macos-arm64.dmg`、`PixelPalette-macos-x64.dmg` |
+| `windows` | `windows-latest` | `PixelPalette-windows-x64-setup.exe`、`PixelPalette-windows-x64.msi` |
+| `release` | `ubuntu-latest` | 汇总两个 job 的产物，`gh release create` 建 Release |
+
+macOS 的 Intel 包由 arm64 机器交叉编译（`rustup target add x86_64-apple-darwin`）。
+Windows 上 `scripts/ci/build.sh` 用 Git Bash 跑，和本地是同一份脚本。
+
+也可以在 Actions 页面手动触发（`workflow_dispatch`），填 `tag` 指定要发布的版本。
+
+> 仓库同时镜像在 Gitee（`origin`），那边的 Gitee Go 流水线见
+> [GITEE_SETUP.md](GITEE_SETUP.md)。Gitee Go 的云端构建机只有 Linux，
+> macOS / Windows 需要自建主机组，所以默认用 GitHub Actions 发版。
 
 本地想验证某个平台的构建，直接跑脚本（和流水线里跑的是同一份）：
 
 ```bash
-bash scripts/ci/build.sh macos-arm64   # 或 macos-x64 / linux-x64 / windows-x64
+bash scripts/ci/build.sh macos-arm64   # 或 macos-x64 / windows-x64 / linux-x64
 ```
 
 ## 与原版的功能对照

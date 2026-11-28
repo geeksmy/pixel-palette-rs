@@ -1,5 +1,9 @@
 # Gitee Go 自动发版配置
 
+> 默认发版走 GitHub Actions（`.github/workflows/release.yml`，见 README）。
+> 本文是 Gitee 镜像仓库的备选方案：Gitee Go 的云端构建机只有 Linux，
+> macOS / Windows 必须自建主机组，成本比 GitHub 托管 runner 高得多。
+
 推一个 `v` 开头的 tag，自动构建 macOS / Windows 安装包并创建 Release：
 
 ```bash
